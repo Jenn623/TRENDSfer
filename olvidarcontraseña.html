@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles/estilos.css">
+    <title>Recuperar contraseña</title>
+    <link rel="shortcut icon" href="img/arrows.svg" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Syne+Mono&family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="foco" aria-hidden="true"></div>
+    <header><img class="logo" src="./img/Logo-TRENDSfer.jpeg" alt="TRENDSfer"></header>
+    <main>
+        <section>
+            <div class="recuperarContraseña">
+                <h1>Recuperar contraseña</h1>
+                <p class="mensaje-recuperacion" data-mensaje-recuperacion role="status" aria-live="polite"></p>
+                <form class="form-recuperarContraseña">
+                    <label for="correo-recuperacion">Correo electrónico</label>
+                    <input id="correo-recuperacion" type="email" name="correo" placeholder="tu@correo.com" autocomplete="email" required>
+                    <button class="btn-enviarRecuperarContraseña" type="submit">Enviar</button>
+                </form>
+                <a class="enlace-recuperacion" href="./index.html">Volver al inicio de sesión</a>
+            </div>
+        </section>
+    </main>
+    <footer><img class="footer-iniciarsesion" src="./img/Logo-ITRENDS.jpeg" alt="ITRENDS"></footer>
+    <script type="module" src="olvidarContraseña.js"></script>
+</body>
+</html>

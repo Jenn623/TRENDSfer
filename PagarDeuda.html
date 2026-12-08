@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagar Deuda</title>
+    <link rel="stylesheet" href="styles/principal.css">
+    <link rel="shortcut icon" href="img/arrows.svg" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Syne+Mono&family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
+</head>
+<body class="pagar-deuda-page">
+    <header>
+        <picture><img src="./img/Logo-TRENDSfer.jpeg" alt="TRENDSfer" class="logo-ticket"></picture>
+        <a class="profile profile-link" href="./cuenta.html" aria-label="Ir a Cuenta"><h1 data-usuario-inicial>U</h1></a>
+    </header>
+    <main>
+        <section>
+            <div class="Pagar-Deuda">
+                <a class="pagar-deuda-volver" href="./principal.html">&lt; volver</a>
+                <h1>Pagar Deuda</h1>
+                <p class="Concepto" data-pago-concepto>Cargando deuda...</p>
+
+                <div class="resumen-pago-codi" data-resumen-saldos>
+                    <div class="resumen-pago-item">
+                        <span>Total</span>
+                        <strong data-pago-total>$0.00</strong>
+                    </div>
+                    <div class="resumen-pago-item">
+                        <span>Abonado</span>
+                        <strong data-pago-abonado>$0.00</strong>
+                    </div>
+                    <div class="resumen-pago-item resumen-pago-saldo">
+                        <span>Saldo</span>
+                        <strong class="Deuda-Pagar" data-pago-monto>$0.00</strong>
+                    </div>
+                </div>
+
+                <div class="aviso-pago-recibido" data-aviso-pago hidden role="status" aria-live="polite">
+                    Pago recibido
+                </div>
+
+                <div class="controles-abono-codi" data-controles-pago>
+                    <label class="etiqueta-monto-codi" for="monto-abono-input">Monto a pagar (MXN)</label>
+                    <input
+                        id="monto-abono-input"
+                        class="input-monto-codi"
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        inputmode="decimal"
+                        placeholder="0.00"
+                        data-input-monto
+                        disabled
+                    >
+                    <div class="botones-acciones-codi">
+                        <button class="Pagar boton-pagar-todo" type="button" data-pagar-todo disabled>Pagar todo</button>
+                        <button class="Pagar boton-abonar" type="button" data-abonar disabled>Abonar</button>
+                    </div>
+                </div>
+
+                <p class="estado-cobro-codi" data-estado-cobro hidden role="alert"></p>
+
+                <div class="contenedor-qr-codi" data-contenedor-qr hidden>
+                    <canvas class="QR-PagarDeuda" data-qr-canvas aria-label="Código QR de CoDi"></canvas>
+                    <p class="monto-qr-actual" data-qr-monto></p>
+                    <p class="contador-expiracion-qr" data-qr-expiracion></p>
+                    <button class="Pagar boton-regenerar-qr" type="button" data-regenerar-qr hidden>Generar nuevo QR</button>
+                    <p class="Mensaje-Scanneo">Escanéalo con tu App Bancaria (CoDi)</p>
+                </div>
+
+                <div class="historial-abonos-codi">
+                    <h2>Historial de abonos</h2>
+                    <div class="lista-abonos-codi" data-historial-abonos>
+                        <p class="abonos-vacio">Cargando historial...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <img class="logo-footer" src="./img/svg_TRENDSfer.svg" alt="TRENDSfer">
+        <div class="options" id="ticket"><a href="./ticket.html">Ticket</a></div>
+        <div class="options active" id="deudas-deudores"><a href="./principal.html">Deudas/Deudores</a></div>
+        <div class="options" id="amigos"><a href="./amigos.html">Amigos</a></div>
+        <div class="options" id="cuenta"><a href="./cuenta.html">Cuenta</a></div>
+        <a class="avatar-photo profile-link" href="./cuenta.html" aria-label="Ir a Cuenta"><h1 data-usuario-inicial>U</h1></a>
+    </footer>
+    <script type="module" src="./pagar-deuda.js"></script>
+</body>
+</html>

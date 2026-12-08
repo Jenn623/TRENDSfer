@@ -1,0 +1,77 @@
+import { supabase } from './supabase.js';
+
+const form = document.querySelector('.form-recuperarContraseña');
+const mensaje = document.querySelector('[data-mensaje-recuperacion]');
+const recoveryMarker = 'trendsfer:password-recovery';
+let recoverySessionValid = false;
+
+function mostrarFormulario() {
+    recoverySessionValid = true;
+    form.hidden = false;
+    mensaje.textContent = 'El enlace es válido. Elige una contraseña nueva de al menos 8 caracteres.';
+}
+
+if (form && mensaje) {
+    supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY' && session) {
+            sessionStorage.setItem(recoveryMarker, 'true');
+            mostrarFormulario();
+        }
+    });
+
+    supabase.auth.getSession().then(({ data, error }) => {
+        if (error) throw error;
+
+        if (data.session && sessionStorage.getItem(recoveryMarker) === 'true') {
+            mostrarFormulario();
+            return;
+        }
+
+        mensaje.textContent = 'Abre el enlace de recuperación enviado a tu correo. Si venció, solicita uno nuevo.';
+    }).catch((error) => {
+        console.error('No se pudo validar la sesión de recuperación:', error);
+        mensaje.textContent = 'No se pudo validar el enlace. Solicita uno nuevo e inténtalo otra vez.';
+    });
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const nuevaContrasena = form.querySelector('input[name="contrasena"]').value;
+        const confirmarContrasena = form.querySelector('input[name="confirmarContrasena"]').value;
+        const boton = form.querySelector('button[type="submit"]');
+
+        if (!recoverySessionValid) {
+            mensaje.textContent = 'El enlace no es válido o ha vencido. Solicita uno nuevo.';
+            return;
+        }
+
+        if (nuevaContrasena.length < 8) {
+            mensaje.textContent = 'La contraseña debe tener al menos 8 caracteres.';
+            return;
+        }
+
+        if (nuevaContrasena !== confirmarContrasena) {
+            mensaje.textContent = 'Las contraseñas no coinciden.';
+            return;
+        }
+
+        try {
+            boton.disabled = true;
+            const { data, error: sessionError } = await supabase.auth.getSession();
+            if (sessionError) throw sessionError;
+            if (!data.session) throw new Error('El enlace de recuperación venció. Solicita uno nuevo.');
+
+            const { error } = await supabase.auth.updateUser({ password: nuevaContrasena });
+            if (error) throw error;
+
+            sessionStorage.removeItem(recoveryMarker);
+            mensaje.textContent = 'La contraseña se actualizó correctamente. Redirigiendo a la aplicación...';
+            window.location.replace('./principal.html');
+        } catch (error) {
+            console.error('No se pudo actualizar la contraseña:', error);
+            mensaje.textContent = error.message || 'No se pudo actualizar la contraseña. Inténtalo de nuevo.';
+        } finally {
+            boton.disabled = false;
+        }
+    });
+}
