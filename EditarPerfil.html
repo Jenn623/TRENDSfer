@@ -1,80 +1,89 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Editar Perfil</title>
-    <link rel="shortcut icon" href="img/arrows.svg" type="image/x-icon">
-    <link rel="stylesheet" href="styles/EditarPerfil.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Syne+Mono&family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&family=Unbounded:wght@200..900&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <header>
-      <div class="btn-volver">
-        <p><a href="./cuenta.html">< volver</a></p>
-      </div>
-      <div class="profile-info">
-        <a class="avatar profile-link" href="./cuenta.html" aria-label="Ir a Cuenta">
-          <h1 data-usuario-inicial>U</h1>
-        </a>
-        <div class="avatar-name">
-          <h2 data-usuario-nombre>Usuario</h2>
-          <img class="editar-vector" src="./img/edit-vector.svg" alt="vector- editar">
-        </div>
-      </div>
-    </header>
-    <div class="container">
-      <div class="card">
-        <div class="registro">
-          <h1>Editar Perfil</h1>
-          <form class="form-registro">
-            <p>Nombre(s)</p>
-            <input type="text" name="nombre" placeholder="Eduardo" required />
 
-            <p>Apellido(s)</p>
-            <input
-              type="text"
-              name="apellidos"
-              placeholder="Cabrera"
-              required
-            />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editar Perfil</title>
+  <link rel="shortcut icon" href="img/arrows.svg" type="image/x-icon">
+  <link rel="stylesheet" href="styles/EditarPerfil.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Syne+Mono&family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&family=Unbounded:wght@200..900&display=swap"
+    rel="stylesheet" />
+</head>
 
-            <p>Apodo</p>
-            <input type="text" name="apodo" placeholder="Lalo" required />
-
-            <p>Correo electronico</p>
-            <input type="email" name="correo" placeholder="correo@ejemplo.com" required />
-
-            <p>Contraseña</p>
-            <input
-              type="password"
-              name="contrasena"
-              placeholder="Deja en blanco para conservarla"
-            />
-
-            <button class="btn-guardar" type="submit">Guardar Cambios</button>
-          </form>
-        </div>
+<body>
+  <header>
+    <div class="btn-volver">
+      <p><a href="./cuenta.html">
+          < volver</a>
+      </p>
+    </div>
+    <div class="profile-info">
+      <a class="avatar profile-link" href="./cuenta.html" aria-label="Ir a Cuenta">
+        <h1 data-usuario-inicial>U</h1>
+      </a>
+      <div class="avatar-name">
+        <h2 data-usuario-nombre>Usuario</h2>
+        <button type="button" class="btn-editar-foto" data-editar-foto aria-label="Cambiar foto de perfil"
+          title="Cambiar foto de perfil">
+          <img class="editar-vector" src="./img/edit-vector.svg" alt="" />
+        </button>
       </div>
     </div>
-    <footer>
-      <div class="options" id="ticket"><a href="./ ticket.html">Ticket</a></div>
-      <div class="options" id="deudas-deudores">
-        <a href="./principal.html">Deudas/Deudores</a>
+  </header>
+  <div class="container">
+    <div class="card">
+      <div class="registro">
+        <div class="registro-header">
+          <h1>Editar Perfil</h1>
+          <div class="foto-acciones">
+            <button type="button" class="btn-foto-accion btn-cambiar-foto-inline" data-editar-foto>
+              Cambiar foto
+            </button>
+            <button type="button" class="btn-foto-accion btn-quitar-foto" data-quitar-foto hidden>
+              Quitar foto
+            </button>
+          </div>
+        </div>
+        <input type="file" accept="image/*" data-input-foto hidden />
+        <form class="form-registro">
+          <p>Nombre(s)</p>
+          <input type="text" name="nombre" placeholder="Eduardo" required />
+
+          <p>Apellido(s)</p>
+          <input type="text" name="apellidos" placeholder="Cabrera" required />
+
+          <p>Apodo</p>
+          <input type="text" name="apodo" placeholder="Lalo" required />
+
+          <p>Correo electronico</p>
+          <input type="email" name="correo" placeholder="correo@ejemplo.com" required />
+
+          <p>Contraseña</p>
+          <input type="password" name="contrasena" placeholder="Deja en blanco para conservarla" />
+
+          <button class="btn-guardar" type="submit">Guardar Cambios</button>
+        </form>
       </div>
-      <div class="options" id="amigos">
-        <a href="./amigos.html">Amigos</a>
-      </div>
-      <div class="options active" id="cuenta"><a href="./cuenta.html">Cuenta</a></div>
-    </footer>
-    <script type="module">
-      import { iniciarEdicionPerfil } from './editar-perfil.js';
-      iniciarEdicionPerfil(document);
-    </script>
-  </body>
+    </div>
+  </div>
+  <footer>
+    <div class="options" id="ticket"><a href="./ ticket.html">Ticket</a></div>
+    <div class="options" id="deudas-deudores">
+      <a href="./principal.html">Deudas/Deudores</a>
+    </div>
+    <div class="options" id="amigos">
+      <a href="./amigos.html">Amigos</a>
+    </div>
+    <div class="options active" id="cuenta"><a href="./cuenta.html">Cuenta</a></div>
+  </footer>
+  <script type="module">
+    import { iniciarEdicionPerfil } from './editar-perfil.js';
+    iniciarEdicionPerfil(document);
+  </script>
+</body>
+
 </html>

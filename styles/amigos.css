@@ -106,13 +106,17 @@ header {
 
 .title h1 {
   font-size: 3.2rem;
-  margin-top: 2rem;
+  margin-top: 1.2rem;
 }
 
 .list-friends {
   display: flex;
+  flex: 1;
+  min-height: 0;
   flex-direction: column;
   gap: 1rem;
+  overflow-y: auto;
+  padding: 0.5rem 0 1.5rem;
 }
 
 .avatar-container {
@@ -124,11 +128,21 @@ header {
   background-color: #6b6b6b;
   width: 5rem;
   height: 5rem;
+  flex-shrink: 0;
   display: flex;
   justify-content: center;
   align-items: center;
   border-radius: 50%;
   margin-left: 2rem;
+  overflow: hidden;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
 }
 
 .profile-info {
@@ -332,16 +346,18 @@ footer {
     display: flex;
     flex: 0 1 35rem;
     min-height: 40rem;
-    height: auto;
+    height: min(52rem, calc(100dvh - 20rem));
+    max-height: 52rem;
+    overflow: hidden;
     background-color: #d9d9d9;
     border-radius: 2.5rem;
-    padding-bottom: 2rem;
+    padding-bottom: 1.5rem;
   }
 
   .list-friends {
     display: flex;
-    gap: 2rem;
-    padding: 2rem 0;
+    gap: 1rem;
+    padding: 0.5rem 0 1.5rem;
   }
 
   .list-solicitud {
@@ -415,8 +431,10 @@ footer {
     margin-left: 2rem;
     width: 8rem;
     height: 8rem;
+    flex-shrink: 0;
     border-radius: 50%;
     background-color: #6b6b6b;
+    overflow: hidden;
   }
 
   .avatar-photo h1 {

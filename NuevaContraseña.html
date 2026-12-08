@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,13 +15,17 @@
     <header><img class="logo" src="./img/Logo-TRENDSfer.jpeg" alt="TRENDSfer"></header>
     <main>
         <section>
-            <div class="recuperarContraseña">
+            <div class="recuperarContraseña recuperarContraseña--nueva">
                 <h1>Recuperar contraseña</h1>
-                <form class="form-recuperarContraseña">
-                    <p>Nueva Contraseña</p>
-                    <input type="password" name="contraseña" placeholder="******" required>
-                    <button class="btn-enviarRecuperarContraseña" type="submit">Ingresar</button>
+                <p class="mensaje-recuperacion" data-mensaje-recuperacion role="status" aria-live="polite">Validando el enlace de recuperación...</p>
+                <form class="form-recuperarContraseña form-nueva-contraseña" hidden>
+                    <label for="nueva-contrasena">Nueva contraseña</label>
+                    <input id="nueva-contrasena" type="password" name="contrasena" autocomplete="new-password" minlength="8" required>
+                    <label for="confirmar-contrasena">Confirma la nueva contraseña</label>
+                    <input id="confirmar-contrasena" type="password" name="confirmarContrasena" autocomplete="new-password" minlength="8" required>
+                    <button class="btn-enviarRecuperarContraseña" type="submit">Guardar contraseña</button>
                 </form>
+                <a class="enlace-recuperacion" href="./olvidarcontraseña.html">Solicitar otro enlace</a>
             </div>
         </section>
     </main>

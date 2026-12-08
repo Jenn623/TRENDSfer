@@ -43,6 +43,12 @@
                     <label for="id-registro-codi">ID de registro CoDi (opcional)</label>
                     <input id="id-registro-codi" type="text" name="idRegistroCodi" maxlength="100" placeholder="ID proporcionado por CoDi">
 
+                    <label class="confirmacion-cuenta-codi">
+                        <input type="checkbox" name="autorizacionCuenta" required>
+                        Confirmo que soy titular de esta cuenta o tengo autorización para registrarla en CoDi, y acepto los
+                        <a href="https://pey.mx/legal/terminos-api" target="_blank" rel="noopener noreferrer">términos de la API de PEY</a>.
+                    </label>
+
                     <button class="btn-GuardarTarjeta" type="submit">Guardar cuenta</button>
                 </form>
                 <div class="tarjetas-guardadas" data-tarjetas-guardadas aria-live="polite"></div>

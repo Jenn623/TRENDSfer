@@ -14,8 +14,13 @@ async function iniciarPagina() {
 			|| sesion.perfil.nombre?.trim()
 			|| sesion.authUser.email
 			|| 'Usuario';
-		document.querySelector('[data-usuario-nombre]').textContent = nombre;
-		document.querySelector('[data-usuario-inicial]').textContent = nombre.charAt(0).toUpperCase() || 'U';
+		const inicial = nombre.charAt(0).toUpperCase() || 'U';
+		document.querySelectorAll('[data-usuario-nombre]').forEach((elemento) => {
+			elemento.textContent = nombre;
+		});
+		document.querySelectorAll('[data-usuario-inicial]').forEach((elemento) => {
+			elemento.textContent = inicial;
+		});
 
 		const contenedor = document.querySelector('[data-notificaciones]');
 		await cargarNotificaciones(contenedor, sesion.perfil.id_usuarios);
