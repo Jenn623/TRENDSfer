@@ -3,6 +3,7 @@ import { supabase } from './supabase.js';
 const form = document.querySelector('.form-recuperarContraseña');
 const mensaje = document.querySelector('[data-mensaje-recuperacion]');
 const recoveryMarker = 'trendsfer:password-recovery';
+const recoveryCompletedStorageKey = 'trendsfer:password-recovery-completed';
 let recoverySessionValid = false;
 
 function mostrarFormulario() {
@@ -65,8 +66,16 @@ if (form && mensaje) {
             if (error) throw error;
 
             sessionStorage.removeItem(recoveryMarker);
-            mensaje.textContent = 'La contraseña se actualizó correctamente. Redirigiendo a la aplicación...';
-            window.location.replace('./principal.html');
+            const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+            if (signOutError) {
+                console.error('La contraseña se actualizó, pero no se pudo cerrar la sesión:', signOutError);
+                mensaje.textContent = 'La contraseña se actualizó, pero no se pudo cerrar la sesión automáticamente. Vuelve al inicio e intenta cerrar sesión.';
+                return;
+            }
+
+            localStorage.setItem(recoveryCompletedStorageKey, `${Date.now()}-${Math.random()}`);
+            mensaje.textContent = 'La contraseña se actualizó. Inicia sesión con tu nueva contraseña.';
+            window.location.replace('./index.html');
         } catch (error) {
             console.error('No se pudo actualizar la contraseña:', error);
             mensaje.textContent = error.message || 'No se pudo actualizar la contraseña. Inténtalo de nuevo.';
