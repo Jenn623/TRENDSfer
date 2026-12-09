@@ -9,6 +9,13 @@ const estadosPey = {
 	ACTIVE: 'Activa para recibir pagos',
 	ERROR: 'Error en el registro CoDi'
 };
+const clasesEstadoPey = {
+	SIN_REGISTRAR: 'estado-cuenta-codi--critico',
+	PENDING: 'estado-cuenta-codi--pendiente',
+	PROCESSING: 'estado-cuenta-codi--pendiente',
+	ACTIVE: 'estado-cuenta-codi--activo',
+	ERROR: 'estado-cuenta-codi--critico'
+};
 
 async function obtenerMensajeErrorFuncion(error) {
 	const mensaje = error?.message || 'Error al comunicarse con el servicio.';
@@ -110,6 +117,8 @@ export function iniciarCuentasCodi(root = document) {
 			].filter(Boolean);
 			detalle.textContent = datos.join(' · ');
 			estado.className = 'estado-cuenta-codi';
+			const claseEstado = clasesEstadoPey[cuenta.pey_codi_status];
+			if (claseEstado) estado.classList.add(claseEstado);
 			const estadoPey = estadosPey[cuenta.pey_codi_status] || 'Estado CoDi desconocido';
 			estado.textContent = cuenta.es_predeterminada
 				? `Predeterminada · ${estadoPey}`

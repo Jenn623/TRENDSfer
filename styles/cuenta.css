@@ -1,3 +1,6 @@
+@import url("./scrollbars.css");
+@import url("./buttons.css");
+
 html {
   font-size: 62.5%;
 }
@@ -299,6 +302,21 @@ footer {
   background: currentColor;
 }
 
+.estado-cuenta-codi--critico {
+  background: #fee2e2;
+  color: #a61b1b;
+}
+
+.estado-cuenta-codi--pendiente {
+  background: #fff1cc;
+  color: #805400;
+}
+
+.estado-cuenta-codi--activo {
+  background: #dcfce7;
+  color: #166534;
+}
+
 .acciones-cuenta-codi {
   display: flex;
   flex-wrap: wrap;
@@ -320,7 +338,7 @@ footer {
   transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
-.acciones-cuenta-codi button:first-child:hover {
+.acciones-cuenta-codi button:first-child:not(:last-child):hover {
   background: #b91f1f;
 }
 
@@ -332,7 +350,8 @@ footer {
 
 .acciones-cuenta-codi button:last-child:hover {
   border-color: #d62828;
-  color: #b91f1f;
+  background: #fee2e2;
+  color: #a61b1b;
 }
 
 .acciones-cuenta-codi button:hover {
@@ -1052,7 +1071,7 @@ input {
   }
 
   .detalle .card:has(.registro) {
-    height: 60rem;
+    height: 55rem;
     overflow-y: auto;
   }
 
@@ -1075,24 +1094,39 @@ input {
   }
 
   .detalle .card:has(.CompartirPerfil) {
-    height: 60rem;
+    height: 55rem;
     overflow: hidden;
     display: flex;
   }
 
-  .detalle .card .CompartirPerfil .QR {
+  .detalle .card:has(.CompartirPerfil) .CompartirPerfil {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    padding: 1.5rem 2rem;
+    gap: 1rem;
+    overflow: hidden;
+  }
+
+  .detalle .card:has(.CompartirPerfil) .CompartirPerfil h1 {
+    padding: 0;
+  }
+
+  .detalle .card:has(.CompartirPerfil) .QR {
+    flex: 0 0 auto;
+    width: min(20rem, calc(100% - 4rem));
+    margin: 1.5rem auto 0;
+  }
+
+  .detalle .card:has(.CompartirPerfil) .CopiarLink,
+  .detalle .card:has(.CompartirPerfil) .Compartir {
+    flex: 0 0 auto;
     margin: 0 auto;
   }
 
-  .detalle .card .CompartirPerfil .CopiarLink {
-    margin: 0 auto;
-    margin-top: 4rem;
-  }
-
-  .detalle .card .CompartirPerfil .Compartir {
-    margin: 0 auto;
-    margin-top: 2rem;
-    margin-bottom: 2rem;
+  .detalle .card:has(.CompartirPerfil) .Logo-FondoBlanco {
+    flex: 0 0 auto;
+    margin: auto auto 2rem;
   }
 }
 

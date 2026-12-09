@@ -47,7 +47,12 @@ python -m http.server 8000
 
 Después, abre `http://localhost:8000` en el navegador. También se puede utilizar la extensión Live Server de Visual Studio Code. No abras las páginas directamente con `file://`, ya que la aplicación utiliza módulos JavaScript.
 
-En Supabase, configura las URL del sitio y de redirección de autenticación para el entorno local y para el dominio publicado. Añade `http://localhost:8000/NuevaContraseña.html` y la URL equivalente de producción a la lista de redirecciones permitidas para que los enlaces de recuperación puedan volver a la aplicación. Las tablas utilizadas por la aplicación incluyen `Usuarios`, `Tickets`, `Saldos_Tickets`, `Pagos`, `Amigos`, `Notificaciones` y `Cuentas_Bancarias`.
+En Supabase, abre **Authentication > URL Configuration** y configura:
+
+- **Site URL:** el dominio principal publicado en Vercel, por ejemplo `https://tu-proyecto.vercel.app` (sin `localhost`).
+- **Redirect URLs:** añade `https://tu-proyecto.vercel.app/NuevaContraseña.html` y, si usas desarrollo local, la URL correspondiente al puerto que realmente utilizas, por ejemplo `http://localhost:8000/NuevaContraseña.html`.
+
+La solicitud de recuperación devuelve al usuario a `NuevaContraseña.html` en el mismo dominio donde abrió la aplicación. Si la URL no está permitida, Supabase puede redirigir a la **Site URL** configurada; por eso, después de cambiar estos valores, solicita un correo nuevo desde la versión publicada y no reutilices un enlace anterior. Las tablas utilizadas por la aplicación incluyen `Usuarios`, `Tickets`, `Saldos_Tickets`, `Pagos`, `Amigos`, `Notificaciones` y `Cuentas_Bancarias`.
 
 ## Publicación
 

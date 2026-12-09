@@ -3,8 +3,15 @@ import { supabase } from './supabase.js';
 const form = document.querySelector('.form-recuperarContraseña');
 const mensaje = document.querySelector('[data-mensaje-recuperacion]');
 const rateLimitStorageKey = 'trendsfer:recovery-email-rate-limit-until';
+const recoveryCompletedStorageKey = 'trendsfer:password-recovery-completed';
 const estimatedRateLimitMs = 60 * 60 * 1000;
 let rateLimitCountdown;
+
+window.addEventListener('storage', (event) => {
+    if (event.key === recoveryCompletedStorageKey) {
+        window.location.replace('./index.html');
+    }
+});
 
 function formatoTiempo(ms) {
     const segundosTotales = Math.ceil(ms / 1000);

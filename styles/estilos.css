@@ -1,3 +1,6 @@
+@import url("./scrollbars.css");
+@import url("./buttons.css");
+
 * {
   margin: 0;
   padding: 0;
