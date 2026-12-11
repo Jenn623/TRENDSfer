@@ -219,7 +219,11 @@ async function consultarEstadoYSaldo({ esInicial = false } = {}) {
 	actualizarBotonesAccion(true);
 }
 
+<<<<<<< HEAD
 async function solicitarQrCodi(montoSolicitado) {
+=======
+async function solicitarQrCodi(montoSolicitado, regenerar = false) {
+>>>>>>> adfa7dc76d79bc187689a8c9642c6ad84aa0e8fa
 	if (!idTicketActual || generandoQr || redirigiendo) return;
 
 	const montoRedondeado = redondearCentavos(montoSolicitado);
@@ -246,7 +250,12 @@ async function solicitarQrCodi(montoSolicitado) {
 		const { data, error } = await supabase.functions.invoke('crear-cobro-codi', {
 			body: {
 				id_ticket: idTicketActual,
+<<<<<<< HEAD
 				monto: montoFinal
+=======
+				monto: montoFinal,
+				regenerar
+>>>>>>> adfa7dc76d79bc187689a8c9642c6ad84aa0e8fa
 			}
 		});
 
@@ -303,7 +312,11 @@ botonRegenerarQr.addEventListener('click', () => {
 	const montoReintento = ultimoMontoSolicitado && ultimoMontoSolicitado <= saldoDisponible
 		? ultimoMontoSolicitado
 		: Number(inputMonto.value) || saldoDisponible;
+<<<<<<< HEAD
 	solicitarQrCodi(montoReintento);
+=======
+	solicitarQrCodi(montoReintento, true);
+>>>>>>> adfa7dc76d79bc187689a8c9642c6ad84aa0e8fa
 });
 
 async function iniciarPaginaPago() {

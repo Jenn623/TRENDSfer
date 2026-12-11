@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,11 +17,13 @@
         <section>
             <div class="recuperarContraseña">
                 <h1>Recuperar contraseña</h1>
+                <p class="mensaje-recuperacion" data-mensaje-recuperacion role="status" aria-live="polite"></p>
                 <form class="form-recuperarContraseña">
-                    <p>Correo electronico</p>
-                    <input type="email" name="correo" placeholder="tu@correo.com" required>
+                    <label for="correo-recuperacion">Correo electrónico</label>
+                    <input id="correo-recuperacion" type="email" name="correo" placeholder="tu@correo.com" autocomplete="email" required>
                     <button class="btn-enviarRecuperarContraseña" type="submit">Enviar</button>
                 </form>
+                <a class="enlace-recuperacion" href="./index.html">Volver al inicio de sesión</a>
             </div>
         </section>
     </main>
