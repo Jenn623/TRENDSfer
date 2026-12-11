@@ -71,7 +71,7 @@ export async function cargarNotificaciones(contenedor, idUsuario) {
 		const enlace = document.createElement('a');
 		const descripcion = document.createElement('div');
 		const detalle = document.createElement('p');
-		const noLeida = registro.estado === false || registro.estado === 'false' || registro.estado === 0;
+		let noLeida = registro.estado === false || registro.estado === 'false' || registro.estado === 0;
 		const nombreActor = nombresPorId.get(registro.id_actor) || 'Usuario';
 
 		notificacion.className = 'notificacion-container';
@@ -84,23 +84,40 @@ export async function cargarNotificaciones(contenedor, idUsuario) {
 		enlace.textContent = registro.titulo_notificacion === 'Nueva deuda'
 			? `${nombreActor} te creó una deuda`
 			: registro.titulo_notificacion === 'Deuda aceptada'
-				? 'Deuda aceptada · pendiente de pago'
+				? `${nombreActor} aceptó tu deuda · pendiente de pago`
 				: registro.titulo_notificacion === 'Pago reportado'
 					? `${nombreActor} te reportó el pago de una deuda`
 					: registro.titulo_notificacion || 'Notificación';
+		let indicador;
+		let actualizandoLectura = false;
 		enlace.addEventListener('click', async (evento) => {
 			if (!noLeida) return;
 
 			evento.preventDefault();
-			const { error: actualizarError } = await supabase
-				.from('Notificaciones')
-				.update({ estado: true })
-				.eq('id_notificacion', registro.id_notificacion)
-				.eq('id_usuario', idUsuario);
+			if (actualizandoLectura) return;
 
-			if (actualizarError) {
+			actualizandoLectura = true;
+			const estadoAnterior = registro.estado;
+			registro.estado = true;
+			notificacion.classList.remove('notificacion-no-leida');
+			indicador?.remove();
+
+			try {
+				const { error: actualizarError } = await supabase
+					.from('Notificaciones')
+					.update({ estado: true })
+					.eq('id_notificacion', registro.id_notificacion)
+					.eq('id_usuario', idUsuario);
+
+				if (actualizarError) throw actualizarError;
+			} catch (actualizarError) {
 				console.error('No se pudo marcar la notificación como leída:', actualizarError);
 				alert('No se pudo actualizar la notificación: ' + actualizarError.message);
+				registro.estado = estadoAnterior;
+				noLeida = true;
+				actualizandoLectura = false;
+				notificacion.classList.add('notificacion-no-leida');
+				titulo.prepend(indicador);
 				return;
 			}
 
@@ -108,7 +125,7 @@ export async function cargarNotificaciones(contenedor, idUsuario) {
 		});
 		mensaje.append(enlace);
 		if (noLeida) {
-			const indicador = document.createElement('span');
+			indicador = document.createElement('span');
 			indicador.className = 'notificacion-circle';
 			indicador.setAttribute('aria-label', 'No leída');
 			titulo.append(indicador);
