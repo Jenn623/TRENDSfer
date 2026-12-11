@@ -9,14 +9,23 @@ let usuarioActual;
 
 async function cargarDeuda() {
 	try {
-		const idTicket = new URLSearchParams(window.location.search).get('id');
-		if (!idTicket) throw new Error('Falta el identificador de la deuda.');
-
 		const sesion = await obtenerPerfilActual();
 		if (!sesion) {
 			window.location.replace('./index.html');
 			return;
 		}
+
+		const nombrePerfil = sesion.perfil.apodo?.trim()
+			|| sesion.perfil.nombre?.trim()
+			|| sesion.authUser.email
+			|| 'Usuario';
+		const inicial = nombrePerfil.charAt(0).toUpperCase() || 'U';
+		document.querySelectorAll('[data-usuario-inicial]').forEach((elemento) => {
+			elemento.textContent = inicial;
+		});
+
+		const idTicket = new URLSearchParams(window.location.search).get('id');
+		if (!idTicket) throw new Error('Falta el identificador de la deuda.');
 
 		const { data: ticket, error } = await supabase
 			.from('Tickets')

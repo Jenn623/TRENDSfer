@@ -6,15 +6,43 @@ import { limpiarInvitacionAmigo, obtenerInvitacionAmigo } from './invitacion-ami
 const formatoMoneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 
 async function cargarTickets(perfil) {
-	const { data: tickets, error } = await supabase
-		.from('Tickets')
-		.select('id_ticket, id_acreedor, id_deudor, monto, concepto, estado, fecha_creacion')
-		.or(`id_acreedor.eq.${perfil.id_usuarios},id_deudor.eq.${perfil.id_usuarios}`)
-		.order('fecha_creacion', { ascending: false });
+	const [
+		{ data: tickets, error },
+		{ data: saldos, error: saldosError }
+	] = await Promise.all([
+		supabase
+			.from('Tickets')
+			.select('id_ticket, id_acreedor, id_deudor, monto, concepto, estado, fecha_creacion')
+			.or(`id_acreedor.eq.${perfil.id_usuarios},id_deudor.eq.${perfil.id_usuarios}`)
+			.order('fecha_creacion', { ascending: false }),
+		supabase
+			.from('Saldos_Tickets')
+			.select('id_ticket, monto, abonado, saldo')
+	]);
 
 	if (error) throw error;
+	if (saldosError) {
+		console.warn('No se pudo consultar Saldos_Tickets; se usará el monto del ticket como respaldo:', saldosError);
+	}
 
-	const idsRelacionados = [...new Set(tickets.map((ticket) => (
+	const saldosPorTicket = new Map(
+		(saldos || []).map((registro) => [registro.id_ticket, registro])
+	);
+
+	const ticketsConSaldo = tickets.map((ticket) => {
+		const infoSaldo = saldosPorTicket.get(ticket.id_ticket);
+		const montoTotal = Number(infoSaldo?.monto ?? ticket.monto ?? 0);
+		const abonado = Number(infoSaldo?.abonado ?? 0);
+		const saldo = Number(infoSaldo?.saldo ?? montoTotal);
+		return {
+			...ticket,
+			montoTotal,
+			abonado,
+			saldo
+		};
+	});
+
+	const idsRelacionados = [...new Set(ticketsConSaldo.map((ticket) => (
 		ticket.id_acreedor === perfil.id_usuarios ? ticket.id_deudor : ticket.id_acreedor
 	)))];
 	const nombresPorId = new Map();
@@ -31,14 +59,14 @@ async function cargarTickets(perfil) {
 		});
 	}
 
-	const ticketsPropios = tickets.filter((ticket) => (
+	const ticketsPropios = ticketsConSaldo.filter((ticket) => (
 		ticket.id_acreedor === perfil.id_usuarios && ticket.estado !== 'Pagada'
 	));
-	const ticketsPorPagar = tickets.filter((ticket) => (
+	const ticketsPorPagar = ticketsConSaldo.filter((ticket) => (
 		ticket.id_deudor === perfil.id_usuarios && ticket.estado !== 'Pagada'
 	));
-	const totalTeDeben = ticketsPropios.reduce((total, ticket) => total + Number(ticket.monto || 0), 0);
-	const totalDebes = ticketsPorPagar.reduce((total, ticket) => total + Number(ticket.monto || 0), 0);
+	const totalTeDeben = ticketsPropios.reduce((total, ticket) => total + Number(ticket.saldo || 0), 0);
+	const totalDebes = ticketsPorPagar.reduce((total, ticket) => total + Number(ticket.saldo || 0), 0);
 
 	document.getElementById('deben').textContent = formatoMoneda.format(totalTeDeben);
 	document.getElementById('debes').textContent = formatoMoneda.format(totalDebes);
@@ -66,10 +94,10 @@ async function cargarTickets(perfil) {
 			return null;
 		}
 	);
-	renderizarPagosAceptados(ticketsPorPagar, nombresPorId, perfil);
+	renderizarPagosAceptados(ticketsPorPagar, nombresPorId);
 }
 
-function renderizarPagosAceptados(tickets, nombresPorId, perfil) {
+function renderizarPagosAceptados(tickets, nombresPorId) {
 	const contenedor = document.querySelector('[data-pagos-aceptados]');
 	contenedor.replaceChildren();
 
@@ -84,68 +112,25 @@ function renderizarPagosAceptados(tickets, nombresPorId, perfil) {
 
 	aceptados.forEach((ticket) => {
 		const tarjeta = document.createElement('article');
-		const qr = document.createElement('img');
-		const monto = document.createElement('p');
+		const saldoTexto = document.createElement('p');
 		const concepto = document.createElement('p');
-		const confirmarPago = document.createElement('button');
-		const indicacion = document.createElement('p');
+		const botonPagarAbonar = document.createElement('a');
+
+		const saldoFormateado = formatoMoneda.format(Number(ticket.saldo ?? ticket.monto) || 0);
+		const montoFormateado = formatoMoneda.format(Number(ticket.montoTotal ?? ticket.monto) || 0);
 
 		tarjeta.className = 'payment-card';
-		qr.src = './img/qr-code.png';
-		qr.alt = 'Código QR de CoDi';
-		monto.className = 'payment-amount';
-		monto.textContent = formatoMoneda.format(Number(ticket.monto) || 0);
+		saldoTexto.className = 'payment-amount';
+		saldoTexto.textContent = `Saldo: ${saldoFormateado} de ${montoFormateado}`;
 		concepto.className = 'payment-description';
 		concepto.textContent = `Concepto: ${ticket.concepto?.trim() || 'Sin concepto'} · ${nombresPorId.get(ticket.id_acreedor) || 'Usuario'}`;
-		confirmarPago.className = 'payment-button';
-		confirmarPago.type = 'button';
-		confirmarPago.textContent = 'Ya pagué';
-		confirmarPago.addEventListener('click', () => reportarPago(ticket, perfil, confirmarPago));
-		indicacion.className = 'payment-hint';
-		indicacion.textContent = 'Escanéalo con tu app bancaria';
-		tarjeta.append(qr, monto, concepto, confirmarPago, indicacion);
+		botonPagarAbonar.className = 'payment-button';
+		botonPagarAbonar.href = `./PagarDeuda.html?id=${encodeURIComponent(ticket.id_ticket)}`;
+		botonPagarAbonar.textContent = 'Pagar / Abonar';
+
+		tarjeta.append(saldoTexto, concepto, botonPagarAbonar);
 		contenedor.append(tarjeta);
 	});
-}
-
-async function reportarPago(ticket, perfil, boton) {
-	if (boton.disabled) return;
-
-	boton.disabled = true;
-	boton.textContent = 'Registrando...';
-	let pagoRegistrado = false;
-	try {
-		const { data, error } = await supabase
-			.from('Tickets')
-			.update({ estado: 'Pagada' })
-			.eq('id_ticket', ticket.id_ticket)
-			.eq('id_deudor', perfil.id_usuarios)
-			.eq('estado', 'Aceptada')
-			.select('id_ticket')
-			.maybeSingle();
-
-		if (error) throw error;
-		if (!data) throw new Error('El estado de esta deuda cambió. Actualiza la página e inténtalo de nuevo.');
-		pagoRegistrado = true;
-
-		await Promise.all([
-			cargarTickets(perfil),
-			cargarNotificaciones(
-				document.querySelector('[data-notificaciones]'),
-				perfil.id_usuarios
-			)
-		]);
-	} catch (error) {
-		console.error('No se pudo registrar el pago:', error);
-		if (pagoRegistrado) {
-			boton.textContent = 'Pago reportado';
-			alert('El pago quedó reportado, pero no se pudo actualizar toda la página. Recárgala para ver los cambios.');
-			return;
-		}
-		alert('No se pudo registrar el pago: ' + error.message);
-		boton.disabled = false;
-		boton.textContent = 'Ya pagué';
-	}
 }
 
 function renderizarLista(contenedor, tickets, obtenerIdUsuario, nombresPorId, mensajeVacio, claseFila, obtenerEnlace = () => null) {
@@ -176,7 +161,7 @@ function renderizarLista(contenedor, tickets, obtenerIdUsuario, nombresPorId, me
 		const textoDetalle = `${nombresPorId.get(idUsuario) || 'Usuario'} · ${ticket.concepto || 'Sin concepto'}`;
 		detalle.textContent = textoDetalle;
 		monto.className = 'monto';
-		monto.textContent = formatoMoneda.format(Number(ticket.monto));
+		monto.textContent = formatoMoneda.format(Number(ticket.saldo ?? ticket.monto));
 		fila.append(detalle, monto);
 		if (enlace) {
 			const accion = document.createElement('span');
@@ -338,6 +323,9 @@ async function iniciarPagina() {
 			.channel(`tickets-${sesion.perfil.id_usuarios}`)
 			.on('postgres_changes', { event: '*', schema: 'public', table: 'Tickets' }, () => {
 				cargarTickets(sesion.perfil).catch((error) => console.error('Error actualizando tickets:', error));
+			})
+			.on('postgres_changes', { event: '*', schema: 'public', table: 'Pagos' }, () => {
+				cargarTickets(sesion.perfil).catch((error) => console.error('Error actualizando pagos:', error));
 			})
 			.subscribe();
 		const canalNotificaciones = supabase

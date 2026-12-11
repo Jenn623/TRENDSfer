@@ -35,16 +35,26 @@ a:visited {
   background-color: #6b6b6b;
   width: 9rem;
   height: 9rem;
+  flex-shrink: 0;
   border-radius: 50%;
   transform: translate(50px, 30px);
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow: hidden;
 }
 
 .profile h1 {
   font-size: 2.4rem;
   color: #ffffff;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
 }
 
 .profile-link {
@@ -220,6 +230,21 @@ footer {
   padding-bottom: 2rem;
 }
 
+.confirmacion-cuenta-codi {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  max-width: 90%;
+  font-size: 1.4rem !important;
+  text-align: left;
+}
+
+.confirmacion-cuenta-codi input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: auto;
+  margin-top: 0.3rem;
+}
+
 .tarjetas-guardadas {
   display: flex;
   flex-direction: column;
@@ -241,8 +266,18 @@ footer {
   font-size: 1.8rem;
 }
 
-.cuenta-codi-guardada button {
-  justify-self: end;
+.estado-cuenta-codi {
+  font-size: 1.4rem;
+}
+
+.acciones-cuenta-codi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.acciones-cuenta-codi button {
   padding: 0.5rem 1rem;
 }
 
@@ -560,43 +595,90 @@ input {
     margin: 2rem auto 0;
   }
 
-.detalle  .editar-vector{
-  display: block;
+  .detalle .editar-vector {
+    display: block;
     margin-left: 1.5rem;
-}
+  }
 
-.detalle  .registro h1 {
-  font-size: 3rem;
-  font-weight: bold;
-  margin-left: 2.5rem;
-  margin-top: 2rem;
-  /* position: sticky; */
-  top: 10px;
-}
+  .detalle .registro-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 2rem 2.5rem 0.8rem;
+  }
 
-.detalle .form-registro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  gap: 0.5rem;
-}
+  .detalle .registro h1 {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-left: 2.5rem;
+    margin-top: 2rem;
+    /* position: sticky; */
+    top: 10px;
+  }
 
-.detalle .form-registro p {
-  font-size: 2rem;
-}
+  .detalle .registro-header h1 {
+    margin: 0;
+  }
 
-.detalle .form-registro input {
-  width: 80%;
-  height: 4rem;
-  border-radius: 1rem;
-  border: none;
-  border-bottom: 3px solid gray;
-}
+  .detalle .foto-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
 
-.detalle .btn-guardar{
-         background-color: #D62828;
+  .detalle .btn-foto-accion {
+    background: transparent;
+    border: 1.5px solid #d62828;
+    border-radius: 0.8rem;
+    color: #d62828;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+  }
+
+  .detalle .btn-foto-accion:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+
+  .detalle .btn-quitar-foto {
+    border-color: #555;
+    color: #333;
+  }
+
+  .detalle .btn-foto-accion[hidden],
+  .detalle input[type="file"][hidden] {
+    display: none;
+  }
+
+  .detalle .form-registro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    gap: 0.5rem;
+  }
+
+  .detalle .form-registro p {
+    font-size: 2rem;
+  }
+
+  .detalle .form-registro input {
+    width: 80%;
+    height: 4rem;
+    border-radius: 1rem;
+    border: none;
+    border-bottom: 3px solid gray;
+  }
+
+  .detalle .btn-guardar {
+    background-color: #D62828;
     color: white;
     border: none;
     border-bottom: 3px solid gray;
@@ -605,120 +687,120 @@ input {
     margin-top: 20px;
     border-radius: 13px;
     font-size: 1.8rem;
-}
+  }
 
-.detalle .AgregarTarjeta {
-  background-color: #d9d9d9;
-  display: block;
-  border-radius: 25px;
-  width: 330px;
-  height: 550px;
-  margin-left: auto;
-  margin-right: auto;
-  margin-top: 30px;
-  font-family: "Space Grotesk";
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
+  .detalle .AgregarTarjeta {
+    background-color: #d9d9d9;
+    display: block;
+    border-radius: 25px;
+    width: 330px;
+    height: 550px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 30px;
+    font-family: "Space Grotesk";
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
 
-.detalle .AgregarTarjeta h1 {
-  color: black;
-  padding-top: 15px;
-  padding-left: 20px;
-  font-size: 3.2rem;
-}
+  .detalle .AgregarTarjeta h1 {
+    color: black;
+    padding-top: 15px;
+    padding-left: 20px;
+    font-size: 3.2rem;
+  }
 
-.detalle .Form-AgregarTarjeta {
-  padding-top: 10px;
-  text-align: center;
-  font-size: 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 25px;
-}
+  .detalle .Form-AgregarTarjeta {
+    padding-top: 10px;
+    text-align: center;
+    font-size: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+  }
 
-.detalle .Form-AgregarTarjeta p {
-  font-size: 2rem;
-}
+  .detalle .Form-AgregarTarjeta p {
+    font-size: 2rem;
+  }
 
-.detalle .btn-GuardarTarjeta {
-  background-color: #d62828;
-  color: white;
-  border: none;
-  border-bottom: 3px solid gray;
-  padding: 8px;
-  width: 175px;
-  margin-top: 20px;
-  border-radius: 13px;
-  font-size: 1.8rem;
-}
+  .detalle .btn-GuardarTarjeta {
+    background-color: #d62828;
+    color: white;
+    border: none;
+    border-bottom: 3px solid gray;
+    padding: 8px;
+    width: 175px;
+    margin-top: 20px;
+    border-radius: 13px;
+    font-size: 1.8rem;
+  }
 
-.detalle .CompartirPerfil {
-  background-color: #d9d9d9;
-  display: block;
-  border-radius: 25px;
-  width: 330px;
-  height: 535px;
-  margin-left: auto;
-  margin-right: auto;
-  margin-top: 40px;
-  font-family: "Space Grotesk";
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+  .detalle .CompartirPerfil {
+    background-color: #d9d9d9;
+    display: block;
+    border-radius: 25px;
+    width: 330px;
+    height: 535px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 40px;
+    font-family: "Space Grotesk";
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
 
-.detalle .CompartirPerfil h1 {
-  color: black;
-  padding-top: 15px;
-  padding-left: 20px;
-  font-size: 3.2rem;
-}
+  .detalle .CompartirPerfil h1 {
+    color: black;
+    padding-top: 15px;
+    padding-left: 20px;
+    font-size: 3.2rem;
+  }
 
-.detalle .CompartirPerfil p {
-  text-align: center;
-  font-size: 2rem;
-}
+  .detalle .CompartirPerfil p {
+    text-align: center;
+    font-size: 2rem;
+  }
 
-.detalle .QR {
-  display: block;
-  width: min(225px, calc(100% - 4rem));
-  height: auto;
-  aspect-ratio: 1;
-  padding: 0;
-  margin: 0 auto;
-  object-fit: contain;
-}
+  .detalle .QR {
+    display: block;
+    width: min(225px, calc(100% - 4rem));
+    height: auto;
+    aspect-ratio: 1;
+    padding: 0;
+    margin: 0 auto;
+    object-fit: contain;
+  }
 
-.detalle .CopiarLink {
-  background-color: #d62828;
-  color: white;
-  border: none;
-  padding: 8px;
-  width: 175px;
-  margin-top: 20px;
-  margin-left: 80px;
-  border-radius: 13px;
-  font-size: 1.8rem;
-}
+  .detalle .CopiarLink {
+    background-color: #d62828;
+    color: white;
+    border: none;
+    padding: 8px;
+    width: 175px;
+    margin-top: 20px;
+    margin-left: 80px;
+    border-radius: 13px;
+    font-size: 1.8rem;
+  }
 
-.detalle .Compartir {
-  background-color: white;
-  color: black;
-  border: none;
-  padding: 8px;
-  width: 175px;
-  margin-top: 12px;
-  margin-left: 80px;
-  border-radius: 13px;
-  font-size: 1.8rem;
-}
+  .detalle .Compartir {
+    background-color: white;
+    color: black;
+    border: none;
+    padding: 8px;
+    width: 175px;
+    margin-top: 12px;
+    margin-left: 80px;
+    border-radius: 13px;
+    font-size: 1.8rem;
+  }
 
-.detalle .perfil-share-options {
-  margin: 1.2rem auto;
-}
+  .detalle .perfil-share-options {
+    margin: 1.2rem auto;
+  }
 
   footer {
     height: 7rem;
@@ -732,12 +814,12 @@ input {
     text-align: center;
   }
 
-  .options a{
+  .options a {
     padding: 0.8rem 1rem;
     font-size: 1.6rem;
   }
 
-  options::before{
+  options::before {
     inset: 0;
     width: 0.3rem;
     background-color: #d62828;
@@ -753,7 +835,7 @@ input {
     padding: 0 0 0 24rem;
   }
 
-  main{
+  main {
     height: 70rem;
   }
 
@@ -770,7 +852,7 @@ input {
     margin: 0;
   }
 
-  .CerrarSesion{
+  .CerrarSesion {
     margin-top: 5rem;
     height: 5rem;
     width: 18rem;
@@ -786,11 +868,11 @@ input {
     margin-bottom: 5rem;
   }
 
-  .logo-ticket{
-            max-width: min(28rem, 35vw);
-        max-height: 8rem;
-        object-fit: contain;
-        margin: 0;
+  .logo-ticket {
+    max-width: min(28rem, 35vw);
+    max-height: 8rem;
+    object-fit: contain;
+    margin: 0;
   }
 
   .logo img {
@@ -803,12 +885,15 @@ input {
   #deudas-deudores {
     order: 1;
   }
+
   #ticket {
     order: 2;
   }
+
   #amigos {
     order: 3;
   }
+
   #cuenta {
     order: 4;
   }
@@ -822,8 +907,10 @@ input {
     margin-left: 2rem;
     width: 8rem;
     height: 8rem;
+    flex-shrink: 0;
     border-radius: 50%;
     background-color: #6b6b6b;
+    overflow: hidden;
   }
 
   .avatar-photo h1 {
@@ -896,12 +983,12 @@ input {
     overflow: hidden;
   }
 
-  .detalle .card:has(.registro){
+  .detalle .card:has(.registro) {
     height: 60rem;
-    overflow: hidden;
+    overflow-y: auto;
   }
 
-  .detalle .card .registro .form-registro{
+  .detalle .card .registro .form-registro {
     gap: 1.2rem;
   }
 
@@ -911,7 +998,7 @@ input {
     margin: 0;
   }
 
-  .detalle .card:has(.AgregarTarjeta){
+  .detalle .card:has(.AgregarTarjeta) {
     height: auto;
     min-height: 55rem;
     max-height: calc(100vh - 12rem);
@@ -919,22 +1006,22 @@ input {
     overflow-y: auto;
   }
 
-  .detalle .card:has(.CompartirPerfil){
+  .detalle .card:has(.CompartirPerfil) {
     height: 60rem;
     overflow: hidden;
     display: flex;
   }
 
-  .detalle .card .CompartirPerfil .QR{
+  .detalle .card .CompartirPerfil .QR {
     margin: 0 auto;
   }
 
-    .detalle .card .CompartirPerfil .CopiarLink{
+  .detalle .card .CompartirPerfil .CopiarLink {
     margin: 0 auto;
     margin-top: 4rem;
   }
 
-  .detalle .card .CompartirPerfil .Compartir{
+  .detalle .card .CompartirPerfil .Compartir {
     margin: 0 auto;
     margin-top: 2rem;
     margin-bottom: 2rem;

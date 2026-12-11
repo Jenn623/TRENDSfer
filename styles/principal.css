@@ -28,6 +28,7 @@ body {
   background-color: #6b6b6b;
   width: 6rem;
   height: 6rem;
+  flex-shrink: 0;
   border-radius: 50%;
   transform: translate(325px, -40px);
   display: flex;
@@ -35,11 +36,20 @@ body {
   align-items: center;
   margin-left: -2rem;
   margin-top: -1.5rem;
+  overflow: hidden;
 }
 
 .profile h1 {
   font-size: 2.4rem;
   color: #ffffff;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
 }
 
 .profile-link {
@@ -1660,8 +1670,10 @@ button {
     margin-left: 2rem;
     width: 8rem;
     height: 8rem;
+    flex-shrink: 0;
     border-radius: 50%;
     background-color: #6b6b6b;
+    overflow: hidden;
   }
 
   .avatar-photo h1 {
@@ -2096,3 +2108,240 @@ button {
     margin-top: 0.5rem;
   }
 }
+
+/* ---------- PAGOS CON CODI (PEY) Y ABONOS ---------- */
+.pagar-deuda-page .Pagar-Deuda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  height: auto;
+  min-height: 0;
+  padding: 2rem 2rem 2.4rem;
+  margin-bottom: 8rem;
+}
+
+.pagar-deuda-page .pagar-deuda-volver {
+  align-self: flex-start;
+  color: #d62828;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pagar-deuda-page .pagar-deuda-volver:hover,
+.pagar-deuda-page .pagar-deuda-volver:focus-visible {
+  text-decoration: underline;
+}
+
+.pagar-deuda-page .Pagar-Deuda h1 {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0;
+}
+
+.pagar-deuda-page .Concepto {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-size: 1.6rem;
+  color: #333;
+}
+
+.resumen-pago-codi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  width: 100%;
+  padding: 1rem;
+  border-radius: 1.2rem;
+  background: #ececec;
+  text-align: center;
+}
+
+.resumen-pago-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.resumen-pago-item span {
+  font-size: 1.2rem;
+  color: #6b6b6b;
+}
+
+.resumen-pago-item strong {
+  font-size: 1.6rem;
+  color: #111;
+}
+
+.resumen-pago-saldo .Deuda-Pagar {
+  margin: 0;
+  padding: 0;
+  font-size: 1.8rem;
+  color: #d62828;
+  font-weight: bold;
+}
+
+.aviso-pago-recibido {
+  width: 100%;
+  padding: 1rem 1.2rem;
+  border-radius: 1rem;
+  background: #1f7a3f;
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.controles-abono-codi {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.etiqueta-monto-codi {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.input-monto-codi {
+  width: 100%;
+  padding: 0.9rem 1.2rem;
+  border: 0;
+  border-bottom: 3px solid gray;
+  border-radius: 1rem;
+  background: #fff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.8rem;
+  text-align: center;
+}
+
+.botones-acciones-codi {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+}
+
+.botones-acciones-codi .Pagar {
+  flex: 1;
+  width: auto;
+  margin: 0.4rem 0 0;
+  padding: 0.9rem 1rem;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.botones-acciones-codi .boton-abonar {
+  background-color: #2b2b2b;
+}
+
+.estado-cobro-codi {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 0.8rem;
+  background: #fbeaea;
+  color: #b01c1c;
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+.contenedor-qr-codi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1.2rem;
+  border-radius: 1.2rem;
+  background: #f7f7f7;
+}
+
+.contenedor-qr-codi[hidden],
+.aviso-pago-recibido[hidden],
+.estado-cobro-codi[hidden],
+.boton-regenerar-qr[hidden] {
+  display: none !important;
+}
+
+.pagar-deuda-page .contenedor-qr-codi .QR-PagarDeuda {
+  display: block;
+  width: 240px;
+  height: 240px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+
+.monto-qr-actual {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: #111;
+}
+
+.contador-expiracion-qr {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #d62828;
+}
+
+.boton-regenerar-qr {
+  width: 100%;
+  margin: 0.4rem auto 0;
+  cursor: pointer;
+}
+
+.historial-abonos-codi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 100%;
+  margin-top: 0.6rem;
+  padding-top: 1rem;
+  border-top: 2px dashed #888;
+}
+
+.historial-abonos-codi h2 {
+  font-size: 1.7rem;
+  color: #333;
+}
+
+.lista-abonos-codi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.abono-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-radius: 0.8rem;
+  background: #ececec;
+  font-size: 1.4rem;
+}
+
+.abono-fecha {
+  color: #555;
+}
+
+.abono-monto {
+  color: #1f7a3f;
+  font-weight: bold;
+}
+
+.abonos-vacio {
+  font-size: 1.4rem;
+  color: #6b6b6b;
+  text-align: center;
+}
+
