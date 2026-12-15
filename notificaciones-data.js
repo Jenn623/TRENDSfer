@@ -59,6 +59,7 @@ export async function cargarNotificaciones(contenedor, idUsuario) {
 	contenedor.replaceChildren();
 	if (notificaciones.length === 0) {
 		const vacio = document.createElement('p');
+		vacio.className = 'notificaciones-vacio';
 		vacio.textContent = 'No tienes nuevas notificaciones.';
 		contenedor.append(vacio);
 		return;
@@ -117,7 +118,7 @@ export async function cargarNotificaciones(contenedor, idUsuario) {
 				if (actualizarError) throw actualizarError;
 			} catch (actualizarError) {
 				console.error('No se pudo marcar la notificación como leída:', actualizarError);
-				alert('No se pudo actualizar la notificación: ' + actualizarError.message);
+				alert('No se pudo actualizar la notificación. Inténtalo de nuevo.');
 				registro.estado = estadoAnterior;
 				noLeida = true;
 				actualizandoLectura = false;

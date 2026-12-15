@@ -35,7 +35,7 @@ async function iniciarPagina() {
 		window.addEventListener('beforeunload', () => supabase.removeChannel(canal), { once: true });
 	} catch (error) {
 		console.error('No se pudieron cargar las notificaciones:', error);
-		alert('No se pudieron cargar las notificaciones: ' + error.message);
+		alert('No se pudieron cargar las notificaciones. Inténtalo de nuevo más tarde.');
 	}
 }
 

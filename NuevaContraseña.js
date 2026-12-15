@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { ErrorUsuario, mensajeErrorUsuario } from './mensajes-usuario.js';
 
 const form = document.querySelector('.form-recuperarContraseña');
 const mensaje = document.querySelector('[data-mensaje-recuperacion]');
@@ -60,7 +61,7 @@ if (form && mensaje) {
             boton.disabled = true;
             const { data, error: sessionError } = await supabase.auth.getSession();
             if (sessionError) throw sessionError;
-            if (!data.session) throw new Error('El enlace de recuperación venció. Solicita uno nuevo.');
+            if (!data.session) throw new ErrorUsuario('El enlace de recuperación venció. Solicita uno nuevo.');
 
             const { error } = await supabase.auth.updateUser({ password: nuevaContrasena });
             if (error) throw error;
@@ -78,7 +79,7 @@ if (form && mensaje) {
             window.location.replace('./index.html');
         } catch (error) {
             console.error('No se pudo actualizar la contraseña:', error);
-            mensaje.textContent = error.message || 'No se pudo actualizar la contraseña. Inténtalo de nuevo.';
+            mensaje.textContent = mensajeErrorUsuario(error, 'No se pudo actualizar la contraseña. Inténtalo de nuevo.');
         } finally {
             boton.disabled = false;
         }

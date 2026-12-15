@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js';
 import { aplicarAvatar, obtenerPerfilActual } from './auth-profile.js';
+import { ErrorUsuario, mensajeErrorUsuario } from './mensajes-usuario.js';
 
 const MAX_BYTES_IMAGEN = 8 * 1024 * 1024;
 const TAMANO_AVATAR = 512;
@@ -12,17 +13,17 @@ async function procesarImagenAvatar(archivo) {
 		: /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(archivo.name || '');
 
 	if (!esTipoImagen) {
-		throw new Error('Selecciona un archivo de imagen válido (JPG, PNG o WebP).');
+		throw new ErrorUsuario('Selecciona un archivo de imagen válido (JPG, PNG o WebP).');
 	}
 	if (archivo.size > MAX_BYTES_IMAGEN) {
-		throw new Error('La imagen supera el límite de 8 MB. Elige una foto más ligera.');
+		throw new ErrorUsuario('La imagen supera el límite de 8 MB. Elige una foto más ligera.');
 	}
 
 	let bitmap;
 	try {
 		bitmap = await createImageBitmap(archivo);
 	} catch {
-		throw new Error(
+		throw new ErrorUsuario(
 			'No se pudo leer la imagen seleccionada. Algunos formatos (como fotos HEIC de iPhone) no son compatibles con el navegador; prueba con JPG, PNG o WebP.'
 		);
 	}
@@ -30,7 +31,7 @@ async function procesarImagenAvatar(archivo) {
 	try {
 		const lado = Math.min(bitmap.width, bitmap.height);
 		if (lado <= 0) {
-			throw new Error('La imagen seleccionada no tiene dimensiones válidas.');
+			throw new ErrorUsuario('La imagen seleccionada no tiene dimensiones válidas.');
 		}
 		const origenX = Math.floor((bitmap.width - lado) / 2);
 		const origenY = Math.floor((bitmap.height - lado) / 2);
@@ -40,7 +41,7 @@ async function procesarImagenAvatar(archivo) {
 		canvas.height = TAMANO_AVATAR;
 		const ctx = canvas.getContext('2d');
 		if (!ctx) {
-			throw new Error('Tu navegador no pudo procesar la imagen.');
+			throw new ErrorUsuario('Tu navegador no pudo procesar la imagen.');
 		}
 
 		// Fondo blanco para evitar fondos negros al convertir imágenes con transparencia a JPEG.
@@ -52,7 +53,7 @@ async function procesarImagenAvatar(archivo) {
 			canvas.toBlob(resolve, 'image/jpeg', CALIDAD_JPEG);
 		});
 		if (!blob) {
-			throw new Error('No se pudo convertir la imagen a formato JPEG.');
+			throw new ErrorUsuario('No se pudo convertir la imagen a formato JPEG.');
 		}
 		return blob;
 	} finally {
@@ -118,7 +119,7 @@ export function iniciarEdicionPerfil(root = document) {
 			return sesion;
 		} catch (error) {
 			console.error('No se pudo cargar el perfil para editarlo:', error);
-			alert('No se pudo cargar el perfil: ' + error.message);
+			alert('No se pudo cargar el perfil. Inténtalo de nuevo más tarde.');
 			return null;
 		}
 	}
@@ -161,7 +162,7 @@ export function iniciarEdicionPerfil(root = document) {
 					.from('avatares')
 					.getPublicUrl(rutaArchivo);
 				if (!urlData?.publicUrl) {
-					throw new Error('No se pudo obtener la URL pública de la foto.');
+					throw new ErrorUsuario('No se pudo actualizar la foto de perfil. Inténtalo de nuevo.');
 				}
 
 				const urlPublica = `${urlData.publicUrl}?v=${Date.now()}`;
@@ -178,7 +179,7 @@ export function iniciarEdicionPerfil(root = document) {
 				mostrarBotonQuitarFoto(urlPublica);
 			} catch (error) {
 				console.error('No se pudo actualizar la foto de perfil:', error);
-				alert('No se pudo actualizar la foto de perfil: ' + error.message);
+				alert('No se pudo actualizar la foto de perfil: ' + mensajeErrorUsuario(error, 'Inténtalo de nuevo.'));
 			} finally {
 				inputFoto.value = '';
 				actualizarControlesFoto(false);
@@ -215,7 +216,7 @@ export function iniciarEdicionPerfil(root = document) {
 				mostrarBotonQuitarFoto(null);
 			} catch (error) {
 				console.error('No se pudo quitar la foto de perfil:', error);
-				alert('No se pudo quitar la foto de perfil: ' + error.message);
+				alert('No se pudo quitar la foto de perfil. Inténtalo de nuevo.');
 			} finally {
 				actualizarControlesFoto(false);
 			}
@@ -257,7 +258,8 @@ export function iniciarEdicionPerfil(root = document) {
 				|| sesionActual.perfil.nombre !== nombre
 				|| sesionActual.perfil.apellido !== apellido
 				|| sesionActual.perfil.apodo !== apodo) {
-				throw new Error('El perfil de la base de datos no se sincronizó. Ejecuta supabase-tickets-auth.sql en el editor SQL de Supabase y vuelve a intentarlo.');
+				console.error('El perfil actualizado no se sincronizó con el registro del usuario.');
+				throw new ErrorUsuario('No se pudo sincronizar el perfil. Inténtalo de nuevo más tarde.');
 			}
 
 			const nombreVisible = apodo || nombre;
@@ -273,7 +275,7 @@ export function iniciarEdicionPerfil(root = document) {
 				: 'Perfil actualizado correctamente.');
 		} catch (error) {
 			console.error('No se pudo actualizar el perfil:', error);
-			alert('No se pudo actualizar el perfil: ' + error.message);
+			alert('No se pudo actualizar el perfil: ' + mensajeErrorUsuario(error, 'Inténtalo de nuevo más tarde.'));
 		} finally {
 			botonGuardar.disabled = false;
 		}

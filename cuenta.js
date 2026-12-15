@@ -46,7 +46,7 @@ async function cargarPerfil() {
         window.addEventListener('beforeunload', () => supabase.removeChannel(canal), { once: true });
     } catch (error) {
         console.error('No se pudo cargar el perfil de la cuenta:', error);
-        alert('No se pudo cargar la información de la cuenta: ' + error.message);
+        alert('No se pudo cargar la información de la cuenta. Inténtalo de nuevo más tarde.');
     }
 }
 
@@ -118,7 +118,7 @@ document.querySelector('.CerrarSesion a')?.addEventListener('click', async (even
     evento.preventDefault();
     const { error } = await supabase.auth.signOut();
     if (error) {
-        alert('No se pudo cerrar la sesión: ' + error.message);
+        alert('No se pudo cerrar la sesión. Inténtalo de nuevo.');
         return;
     }
     localStorage.removeItem('usuarioSesion');

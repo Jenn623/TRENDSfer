@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js';
 import { obtenerPerfilActual } from './auth-profile.js';
+import { ErrorUsuario, mensajeErrorUsuario } from './mensajes-usuario.js';
 
 const descripcion = document.querySelector('[data-deuda-descripcion]');
 const botonAceptar = document.querySelector('[data-aceptar-deuda]');
@@ -25,7 +26,7 @@ async function cargarDeuda() {
 		});
 
 		const idTicket = new URLSearchParams(window.location.search).get('id');
-		if (!idTicket) throw new Error('Falta el identificador de la deuda.');
+		if (!idTicket) throw new ErrorUsuario('No se encontró la deuda solicitada.');
 
 		const { data: ticket, error } = await supabase
 			.from('Tickets')
@@ -36,7 +37,7 @@ async function cargarDeuda() {
 
 		if (error) throw error;
 		if (!ticket) {
-			throw new Error('La deuda no existe o no está asociada a tu cuenta.');
+			throw new ErrorUsuario('La deuda no existe o no está asociada a tu cuenta.');
 		}
 		ticketActual = ticket;
 		usuarioActual = sesion.perfil.id_usuarios;
@@ -68,7 +69,7 @@ async function cargarDeuda() {
 			botonAceptar.textContent = 'Deuda aceptada';
 			botonAceptar.disabled = true;
 		} else if (ticket.estado !== 'Pendiente') {
-			botonAceptar.textContent = `Estado: ${ticket.estado || 'No disponible'}`;
+			botonAceptar.textContent = 'Esta deuda no está disponible para aceptar.';
 			botonAceptar.disabled = true;
 		} else {
 			botonAceptar.textContent = 'Aceptar deuda';
@@ -76,7 +77,7 @@ async function cargarDeuda() {
 		}
 	} catch (error) {
 		console.error('No se pudo cargar la deuda:', error);
-		descripcion.textContent = error.message || 'No se pudo cargar la deuda.';
+		descripcion.textContent = mensajeErrorUsuario(error, 'No se pudo cargar la deuda. Inténtalo de nuevo más tarde.');
 		botonAceptar.textContent = 'No disponible';
 		botonAceptar.disabled = true;
 	}
@@ -98,12 +99,12 @@ botonAceptar.addEventListener('click', async () => {
 			.maybeSingle();
 
 		if (error) throw error;
-		if (!data) throw new Error('La deuda ya no está pendiente. Actualiza la página para ver su estado.');
+		if (!data) throw new ErrorUsuario('La deuda ya no está pendiente. Actualiza la página para ver su estado.');
 
 		window.location.replace('./principal.html');
 	} catch (error) {
 		console.error('No se pudo aceptar la deuda:', error);
-		alert('No se pudo aceptar la deuda: ' + error.message);
+		alert('No se pudo aceptar la deuda: ' + mensajeErrorUsuario(error, 'Inténtalo de nuevo más tarde.'));
 		botonAceptar.disabled = false;
 		botonAceptar.textContent = 'Aceptar deuda';
 	}
