@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js';
 import { obtenerPerfilActual } from './auth-profile.js';
+import { ErrorUsuario, mensajeErrorUsuario } from './mensajes-usuario.js';
 
 const totalElemento = document.querySelector('[data-pago-total]');
 const abonadoElemento = document.querySelector('[data-pago-abonado]');
@@ -154,11 +155,11 @@ async function consultarEstadoYSaldo({ esInicial = false } = {}) {
 	if (pagosError) throw pagosError;
 
 	if (!ticket) {
-		throw new Error('La deuda no existe o no está asociada a tu cuenta.');
+		throw new ErrorUsuario('La deuda no existe o no está asociada a tu cuenta.');
 	}
 
 	if (esInicial && ticket.estado !== 'Aceptada' && ticket.estado !== 'Pagada') {
-		throw new Error('Esta deuda todavía no ha sido aceptada.');
+		throw new ErrorUsuario('Esta deuda todavía no ha sido aceptada.');
 	}
 
 	const montoTotal = redondearCentavos(saldoFila?.monto ?? ticket.monto ?? 0);
@@ -251,21 +252,10 @@ async function solicitarQrCodi(montoSolicitado, regenerar = false) {
 			}
 		});
 
-		if (error) {
-			let detalleError = error.message || 'No se pudo generar el código QR.';
-			if (error.context && typeof error.context.json === 'function') {
-				try {
-					const cuerpoError = await error.context.json();
-					if (cuerpoError?.error) detalleError = cuerpoError.error;
-				} catch {
-					// Se conserva el mensaje original
-				}
-			}
-			throw new Error(detalleError);
-		}
+		if (error) throw error;
 
 		if (!data?.qrString) {
-			throw new Error(data?.error || 'El servidor no devolvió el código QR de CoDi.');
+			throw new Error('No se recibió el código QR.');
 		}
 
 		const moduloQr = await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm');
@@ -281,7 +271,7 @@ async function solicitarQrCodi(montoSolicitado, regenerar = false) {
 		iniciarCuentaRegresiva(data.expiraEn);
 	} catch (error) {
 		console.error('Error generando cobro CoDi:', error);
-		mostrarErrorCobro(error.message || 'No se pudo generar el código QR de CoDi.');
+		mostrarErrorCobro(mensajeErrorUsuario(error, 'No se pudo generar el código QR de CoDi. Inténtalo de nuevo más tarde.'));
 	} finally {
 		generandoQr = false;
 		botonRegenerarQr.disabled = false;
@@ -310,7 +300,7 @@ botonRegenerarQr.addEventListener('click', () => {
 async function iniciarPaginaPago() {
 	try {
 		const idTicket = new URLSearchParams(window.location.search).get('id');
-		if (!idTicket) throw new Error('Falta el identificador de la deuda.');
+		if (!idTicket) throw new ErrorUsuario('No se encontró la deuda solicitada.');
 		idTicketActual = idTicket;
 
 		const sesion = await obtenerPerfilActual();
@@ -340,8 +330,9 @@ async function iniciarPaginaPago() {
 		}, { once: true });
 	} catch (error) {
 		console.error('No se pudo cargar la página de pago:', error);
-		conceptoElemento.textContent = error.message || 'No se pudo cargar la deuda.';
-		mostrarErrorCobro(error.message || 'No se pudo cargar la deuda.');
+		const mensaje = mensajeErrorUsuario(error, 'No se pudo cargar la deuda. Vuelve a intentarlo más tarde.');
+		conceptoElemento.textContent = mensaje;
+		mostrarErrorCobro(mensaje);
 		actualizarBotonesAccion(false);
 	}
 }

@@ -113,7 +113,7 @@ async function cargarAmigos() {
 			: 'Los tickets solo se pueden compartir con amigos aceptados.';
 	} catch (error) {
 		console.error('No se pudieron cargar los amigos para crear un ticket:', error);
-		mensajeAmigos.textContent = 'No se pudieron cargar tus amigos: ' + error.message;
+		mensajeAmigos.textContent = 'No se pudieron cargar tus amigos. Inténtalo de nuevo más tarde.';
 		mensajeAmigos.setAttribute('role', 'alert');
 		entradaBusqueda.disabled = true;
 		botonConfirmar.disabled = true;
@@ -177,7 +177,7 @@ if (formulario) {
 			botonConfirmar.disabled = amigos.length === 0;
 			botonConfirmar.textContent = 'Confirmar';
 			console.error('No se pudo crear el ticket:', error);
-			alert('No se pudo crear el ticket: ' + error.message);
+			alert('No se pudo crear el ticket. Comprueba tu conexión e inténtalo de nuevo.');
 		}
 	});
 }

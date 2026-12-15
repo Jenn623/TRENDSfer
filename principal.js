@@ -276,7 +276,7 @@ async function procesarInvitacionAmigo(idUsuarioActual) {
 				cerrar(accion);
 			} catch (error) {
 				console.error('No se pudo resolver la invitación de amistad:', error);
-				alert('No se pudo actualizar la invitación: ' + error.message);
+				alert('No se pudo actualizar la invitación. Vuelve a intentarlo.');
 			} finally {
 				[aceptar, rechazar, luego].forEach((boton) => {
 					boton.disabled = false;
@@ -292,7 +292,7 @@ async function procesarInvitacionAmigo(idUsuarioActual) {
 		}, { once: true });
 	} catch (error) {
 		console.error('No se pudo procesar la invitación de amistad:', error);
-		mostrarAviso('No se pudo validar la invitación: ' + error.message);
+		mostrarAviso('No se pudo validar la invitación. Inténtalo de nuevo.');
 	}
 }
 
@@ -342,7 +342,7 @@ async function iniciarPagina() {
 		}, { once: true });
 	} catch (error) {
 		console.error('No se pudo cargar la página principal:', error);
-		alert('No se pudo cargar la información: ' + error.message);
+		alert('No se pudo cargar la información. Recarga la página e inténtalo de nuevo.');
 	}
 }
 

@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js';
 import { obtenerPerfilActual } from './auth-profile.js';
 import { crearUrlConInvitacion, obtenerInvitacionAmigo } from './invitacion-amigo.js';
+import { ErrorUsuario, mensajeErrorUsuario } from './mensajes-usuario.js';
 
 const formLogin = document.querySelector('.formIniciar-sesion');
 const idPerfilInvitador = obtenerInvitacionAmigo();
@@ -36,7 +37,7 @@ if (formLogin) {
 
         if (!correoInput || !contrasenaInput) {
             console.error('No se encontraron los inputs en el HTML');
-            alert('Error: Verifique el nombre de los campos de entrada en el HTML');
+            alert('No se pudo cargar el formulario. Recarga la página e inténtalo de nuevo.');
             return;
         }
 
@@ -54,7 +55,8 @@ if (formLogin) {
             const sesion = await obtenerPerfilActual();
             if (!sesion) {
                 await supabase.auth.signOut();
-                throw new Error('No se encontró el perfil vinculado a esta cuenta. Ejecuta primero la migración de Supabase.');
+                console.error('La cuenta se autenticó, pero no se encontró su perfil. Revisa la migración de Supabase y el registro del perfil.');
+                throw new ErrorUsuario('No encontramos un perfil de TRENDSfer asociado a esta cuenta. Verifica que ingresaste con la cuenta correcta.');
             }
 
             localStorage.removeItem('usuarioSesion');
@@ -67,7 +69,7 @@ if (formLogin) {
         } catch (error) {
             await supabase.auth.signOut();
             console.error('Error durante el inicio de sesión:', error);
-            alert('No se pudo iniciar sesión: ' + error.message);
+            alert('No se pudo iniciar sesión: ' + mensajeErrorUsuario(error, 'Revisa tu correo y contraseña e inténtalo de nuevo.'));
         }
     });
 }

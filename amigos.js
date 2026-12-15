@@ -321,7 +321,7 @@ function programarActualizacionAmigos() {
 					);
 				} catch (error) {
 					console.error('No se pudo actualizar la solicitud de amistad:', error);
-					alert('No se pudo actualizar la solicitud: ' + error.message);
+					alert('No se pudo actualizar la solicitud. Inténtalo de nuevo.');
 					boton.disabled = false;
 				}
 			});
@@ -335,7 +335,7 @@ function programarActualizacionAmigos() {
 					await enviarSolicitud(idUsuarioActual, boton.dataset.personaId);
 				} catch (error) {
 					console.error('No se pudo enviar la solicitud de amistad:', error);
-					alert('No se pudo enviar la solicitud: ' + error.message);
+					alert('No se pudo enviar la solicitud. Inténtalo de nuevo más tarde.');
 					boton.disabled = false;
 					boton.textContent = 'Enviar solicitud';
 				}
@@ -362,7 +362,10 @@ function programarActualizacionAmigos() {
 						boton.disabled = false;
 						boton.textContent = 'Eliminar';
 					}
-					alert(`No se pudo eliminar a ${boton.dataset.amigoNombre}: ${error.message}`);
+					const mensajeDeudaPendiente = /ticket con saldo pendiente/i.test(error.message || '');
+					alert(mensajeDeudaPendiente
+						? `No puedes eliminar a ${boton.dataset.amigoNombre} porque tienen una deuda pendiente. Liquídala primero e inténtalo de nuevo.`
+						: `No se pudo eliminar a ${boton.dataset.amigoNombre}. Inténtalo de nuevo.`);
 					return;
 				}
 
@@ -404,7 +407,7 @@ function programarActualizacionAmigos() {
 			}, { once: true });
 		} catch (error) {
 			console.error('No se pudieron cargar amigos y solicitudes:', error);
-			alert('No se pudo cargar la información: ' + error.message);
+			alert('No se pudo cargar la información de Amigos. Inténtalo de nuevo más tarde.');
 		}
 	}
 

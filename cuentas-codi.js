@@ -1,13 +1,14 @@
 import { supabase } from './supabase.js';
 import { obtenerPerfilActual } from './auth-profile.js';
+import { ErrorUsuario, mensajeErrorUsuario } from './mensajes-usuario.js';
 
 const formatoClabe = (clabe) => `${clabe.slice(0, 3)} ••••••••••••• ${clabe.slice(-2)}`;
 const estadosPey = {
-	SIN_REGISTRAR: 'Sin registrar en PEY',
+	SIN_REGISTRAR: 'Sin registrar para CoDi',
 	PENDING: 'Pendiente de registro CoDi',
 	PROCESSING: 'Registro CoDi en proceso',
 	ACTIVE: 'Activa para recibir pagos',
-	ERROR: 'Error en el registro CoDi'
+	ERROR: 'No se pudo completar el registro para CoDi'
 };
 const clasesEstadoPey = {
 	SIN_REGISTRAR: 'estado-cuenta-codi--critico',
@@ -16,38 +17,6 @@ const clasesEstadoPey = {
 	ACTIVE: 'estado-cuenta-codi--activo',
 	ERROR: 'estado-cuenta-codi--critico'
 };
-
-async function obtenerMensajeErrorFuncion(error) {
-	const mensaje = error?.message || 'Error al comunicarse con el servicio.';
-	const contexto = error?.context;
-	if (!contexto) return mensaje;
-
-	try {
-		const texto = typeof contexto.clone === 'function'
-			? await contexto.clone().text()
-			: typeof contexto.text === 'function'
-				? await contexto.text()
-				: '';
-		if (texto) {
-			try {
-				const cuerpo = JSON.parse(texto);
-				return cuerpo?.error || cuerpo?.message || mensaje;
-			} catch {
-				return texto;
-			}
-		}
-	} catch {
-		if (typeof contexto.json === 'function') {
-			try {
-				const cuerpo = await contexto.json();
-				return cuerpo?.error || cuerpo?.message || mensaje;
-			} catch {
-				return mensaje;
-			}
-		}
-	}
-	return mensaje;
-}
 
 export function iniciarCuentasCodi(root = document) {
 	const formulario = root.querySelector('.Form-AgregarTarjeta');
@@ -128,16 +97,17 @@ export function iniciarCuentasCodi(root = document) {
 			if (!cuenta.pey_bank_account_id) {
 				const registrar = document.createElement('button');
 				registrar.type = 'button';
-				registrar.textContent = 'Registrar en PEY';
+				registrar.textContent = 'Registrar cuenta en CoDi';
 				registrar.addEventListener('click', async () => {
 					registrar.disabled = true;
 					try {
 						const resultado = await registrarEnPey(cuenta);
-						alert(`Cuenta registrada en PEY: ${resultado.codiStatus || 'PENDING'}. La activación puede tardar hasta 5 días hábiles.`);
+						const estadoRegistro = estadosPey[resultado.codiStatus] || 'Estado de registro no disponible';
+						alert(`Cuenta registrada para CoDi. ${estadoRegistro}. La activación puede tardar hasta 5 días hábiles.`);
 						await cargarCuentas();
 					} catch (error) {
 						console.error('No se pudo registrar la cuenta CoDi en PEY:', error);
-						alert('No se pudo registrar la cuenta en PEY: ' + await obtenerMensajeErrorFuncion(error));
+						alert('No se pudo registrar la cuenta en CoDi. Inténtalo de nuevo más tarde.');
 						registrar.disabled = false;
 					}
 				});
@@ -152,10 +122,11 @@ export function iniciarCuentasCodi(root = document) {
 					consultar.disabled = true;
 					try {
 						const actualizada = await sincronizarEstado(cuenta, { mostrarError: true });
-						alert(`Estado CoDi: ${estadosPey[actualizada.pey_codi_status] || 'desconocido'}.`);
+						alert(`Estado CoDi: ${estadosPey[actualizada.pey_codi_status] || 'No disponible'}.`);
 						await cargarCuentas();
 					} catch (error) {
-						alert('No se pudo consultar el estado en PEY: ' + await obtenerMensajeErrorFuncion(error));
+						console.error('No se pudo consultar el estado CoDi:', error);
+						alert('No se pudo consultar el estado de CoDi. Inténtalo de nuevo más tarde.');
 					} finally {
 						consultar.disabled = false;
 					}
@@ -178,7 +149,7 @@ export function iniciarCuentasCodi(root = document) {
 						await cargarCuentas();
 					} catch (error) {
 						console.error('No se pudo establecer la cuenta CoDi predeterminada:', error);
-						alert('No se pudo establecer la cuenta predeterminada: ' + error.message);
+						alert('No se pudo cambiar la cuenta predeterminada. Inténtalo de nuevo.');
 						predeterminada.disabled = false;
 					}
 				});
@@ -199,7 +170,7 @@ export function iniciarCuentasCodi(root = document) {
 					await cargarCuentas();
 				} catch (error) {
 					console.error('No se pudo eliminar la cuenta CoDi:', error);
-					alert('No se pudo eliminar la cuenta: ' + error.message);
+					alert('No se pudo eliminar la cuenta. Inténtalo de nuevo.');
 					eliminar.disabled = false;
 				}
 			});
@@ -232,7 +203,7 @@ export function iniciarCuentasCodi(root = document) {
 			return true;
 		} catch (error) {
 			console.error('No se pudieron cargar las cuentas CoDi:', error);
-			alert('No se pudieron cargar las cuentas CoDi: ' + error.message);
+			alert('No se pudieron cargar las cuentas CoDi. Inténtalo de nuevo más tarde.');
 			return false;
 		}
 	}
@@ -252,13 +223,13 @@ export function iniciarCuentasCodi(root = document) {
 			const alias = formulario.elements.alias.value.trim();
 
 			if (!/^\d{18}$/.test(clabe)) {
-				throw new Error('La CLABE interbancaria debe contener exactamente 18 dígitos.');
+				throw new ErrorUsuario('La CLABE interbancaria debe contener exactamente 18 dígitos.');
 			}
 			if (!banco || !nombreTitular) {
-				throw new Error('Completa el banco y el nombre del titular.');
+				throw new ErrorUsuario('Completa el banco y el nombre del titular.');
 			}
 			if (celular && !/^\+?[0-9]{10,15}$/.test(celular)) {
-				throw new Error('El celular debe tener entre 10 y 15 dígitos; puedes anteponer +.');
+				throw new ErrorUsuario('El celular debe tener entre 10 y 15 dígitos; puedes anteponer +.');
 			}
 
 			const { data: cuentaGuardada, error } = await supabase
@@ -281,15 +252,16 @@ export function iniciarCuentasCodi(root = document) {
 			await cargarCuentas();
 			try {
 				const registro = await registrarEnPey(cuentaGuardada);
-				alert(`Cuenta guardada. Registro CoDi en PEY: ${registro.codiStatus || 'PENDING'}. La activación puede tardar hasta 5 días hábiles.`);
+				const estadoRegistro = estadosPey[registro.codiStatus] || 'Estado de registro no disponible';
+				alert(`Cuenta guardada. Registro para CoDi: ${estadoRegistro}. La activación puede tardar hasta 5 días hábiles.`);
 				await cargarCuentas();
 			} catch (error) {
 				console.error('La cuenta se guardó, pero no se pudo registrar en PEY:', error);
-				alert('La cuenta se guardó, pero PEY no pudo registrarla: ' + error.message);
+				alert('La cuenta se guardó, pero no se pudo registrar en CoDi. Inténtalo de nuevo desde tus cuentas guardadas.');
 			}
 		} catch (error) {
 			console.error('No se pudo guardar la cuenta CoDi:', error);
-			alert('No se pudo guardar la cuenta CoDi: ' + error.message);
+			alert('No se pudo guardar la cuenta CoDi: ' + mensajeErrorUsuario(error, 'Revisa los datos e inténtalo de nuevo.'));
 		} finally {
 			botonGuardar.disabled = false;
 		}
