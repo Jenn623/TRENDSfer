@@ -59,6 +59,7 @@ export async function cargarNotificaciones(contenedor, idUsuario) {
 	contenedor.replaceChildren();
 	if (notificaciones.length === 0) {
 		const vacio = document.createElement('p');
+		vacio.className = 'notificaciones-vacio';
 		vacio.textContent = 'No tienes nuevas notificaciones.';
 		contenedor.append(vacio);
 		return;

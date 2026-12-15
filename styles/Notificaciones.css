@@ -137,6 +137,13 @@ header{
     overflow-y: auto;
 }
 
+.notificaciones-vacio{
+    margin: 2rem;
+    padding: 1rem;
+    font-size: 2rem;
+    text-align: center;
+}
+
 .notificacion-container{
     display: flex;
     flex-direction: column;
