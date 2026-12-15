@@ -172,6 +172,13 @@ input {
   font-size: 1.6rem;
 }
 
+.form-recuperarContraseña label[for="correo-recuperacion"],
+.form-nueva-contraseña label[for="nueva-contrasena"] {
+  font-family: "Space Grotesk";
+  font-size: 2rem;
+  font-weight: 400;
+}
+
 .form-nueva-contraseña input {
   margin-top: 0;
 }
