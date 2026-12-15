@@ -60,6 +60,8 @@ La interfaz puede alojarse en un servicio de sitios estáticos, como Vercel, Ren
 
 La base de datos, la autenticación, el almacenamiento y las funciones Edge se configuran y despliegan por separado en Supabase. Para los pagos CoDi se requieren las funciones `registrar-cuenta-codi`, `crear-cobro-codi` y `pey-webhook`, además de una cuenta PEY habilitada.
 
+Para habilitar solicitudes, sus notificaciones, actualizaciones en tiempo real y la eliminación de amistades solo cuando no haya deudas pendientes, aplica `../supabase/solicitudes-amistad.sql` en el editor SQL de Supabase después de `supabase-tickets-auth.sql`, que define la función `usuario_actual_id()` utilizada por las RPC. Si ya ejecutaste una versión anterior de este script, vuelve a ejecutarlo para agregar las funciones, el trigger y los permisos actuales.
+
 ## Configuración de pagos CoDi
 
 El flujo de cobro utiliza la cuenta CoDi predeterminada del acreedor asociado a la deuda. Para habilitarlo:

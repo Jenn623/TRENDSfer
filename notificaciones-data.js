@@ -73,21 +73,26 @@ export async function cargarNotificaciones(contenedor, idUsuario) {
 		const detalle = document.createElement('p');
 		const noLeida = registro.estado === false || registro.estado === 'false' || registro.estado === 0;
 		const nombreActor = nombresPorId.get(registro.id_actor) || 'Usuario';
+		const esSolicitudAmistad = registro.titulo_notificacion === 'Solicitud de amistad';
 
 		notificacion.className = 'notificacion-container';
 		notificacion.classList.toggle('notificacion-no-leida', noLeida);
 		titulo.className = 'notificacion-title';
 		enlace.href = registro.titulo_notificacion === 'Nueva deuda' && registro.id_ticket
 			? `./AceptarDeuda.html?id=${encodeURIComponent(registro.id_ticket)}`
-			: './principal.html';
+			: esSolicitudAmistad
+				? './amigos.html?seccion=solicitudes'
+				: './principal.html';
 		enlace.className = 'notificacion-link';
 		enlace.textContent = registro.titulo_notificacion === 'Nueva deuda'
 			? `${nombreActor} te creó una deuda`
-			: registro.titulo_notificacion === 'Deuda aceptada'
-				? 'Deuda aceptada · pendiente de pago'
-				: registro.titulo_notificacion === 'Pago reportado'
-					? `${nombreActor} te reportó el pago de una deuda`
-					: registro.titulo_notificacion || 'Notificación';
+			: esSolicitudAmistad
+				? `${nombreActor} te envió una solicitud de amistad`
+				: registro.titulo_notificacion === 'Deuda aceptada'
+					? 'Deuda aceptada · pendiente de pago'
+					: registro.titulo_notificacion === 'Pago reportado'
+						? `${nombreActor} te reportó el pago de una deuda`
+						: registro.titulo_notificacion || 'Notificación';
 		enlace.addEventListener('click', async (evento) => {
 			if (!noLeida) return;
 
